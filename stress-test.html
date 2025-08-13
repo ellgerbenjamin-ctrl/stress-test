@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Stresslevel-Selbsttest</title>
+<style>
+    body { font-family: Arial, sans-serif; background: #f5f5f5; padding: 20px; }
+    h1 { color: #333; }
+    .question { margin-bottom: 15px; padding: 10px; background: #fff; border-radius: 8px; }
+    label { display: block; margin-top: 5px; }
+    button { padding: 10px 20px; margin-top: 20px; background: #4CAF50; color: white; border: none; border-radius: 5px; cursor: pointer; }
+    button:hover { background: #45a049; }
+    #result { margin-top: 20px; padding: 15px; background: #fff; border-radius: 8px; }
+    .progress-container { width: 100%; background: #ddd; border-radius: 8px; margin-bottom: 20px; height: 25px; }
+    .progress-bar { height: 100%; width: 0%; background: #4CAF50; border-radius: 8px; text-align: center; color: white; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<h1>🧠 Stresslevel-Selbsttest</h1>
+<p>Beantworte jede Frage nach deinem Empfinden in den letzten 2 Wochen.</p>
+
+<div class="progress-container">
+    <div class="progress-bar" id="progressBar">0%</div>
+</div>
+
+<form id="stressForm">
+    <div id="questions"></div>
+    <button type="button" onclick="calculateScore()">Auswertung anzeigen</button>
+</form>
+
+<div id="result"></div>
+
+<script>
+const questions = [
+    "Ich fühle mich häufig unter Zeitdruck.",
+    "Ich habe Schwierigkeiten, abzuschalten oder zu entspannen.",
+    "Ich schlafe schlechter oder wache oft mitten in der Nacht auf.",
+    "Ich bin schneller gereizt oder genervt als sonst.",
+    "Ich habe öfter Kopf-, Rücken- oder Magenschmerzen ohne klare körperliche Ursache.",
+    "Ich mache mir oft Sorgen über Dinge, die noch gar nicht passiert sind.",
+    "Ich habe das Gefühl, ständig „funktionieren“ zu müssen.",
+    "Ich habe weniger Freude an Hobbys oder sozialen Kontakten.",
+    "Ich esse unregelmäßig, zu viel oder zu wenig, wenn ich gestresst bin.",
+    "Ich bin körperlich oft angespannt (z. B. verspannte Schultern, Kieferpressen).",
+    "Ich habe das Gefühl, keine Kontrolle über meinen Alltag zu haben.",
+    "Ich fühle mich häufig erschöpft, selbst nach genügend Schlaf."
+];
+
+const answers = [
+    { text: "Trifft gar nicht zu", value: 0 },
+    { text: "Trifft selten zu", value: 1 },
+    { text: "Trifft manchmal zu", value: 2 },
+    { text: "Trifft oft zu", value: 3 },
+    { text: "Trifft sehr stark zu", value: 4 }
+];
+
+function createQuestions() {
+    const container = document.getElementById("questions");
+    questions.forEach((q, index) => {
+        let html = `<div class="question"><p><b>${index+1}.</b> ${q}</p>`;
+        answers.forEach(a => {
+            html += `<label>
+                <input type="radio" name="q${index}" value="${a.value}" required onchange="updateProgress()">
+                ${a.text}
+            </label>`;
+        });
+        html += "</div>";
+        container.innerHTML += html;
+    });
+}
+
+function updateProgress() {
+    const form = document.forms["stressForm"];
+    let answered = 0;
+    for (let i = 0; i < questions.length; i++) {
+        if (form[`q${i}`].value) {
+            answered++;
+        }
+    }
+    let percent = Math.round((answered / questions.length) * 100);
+    document.getElementById("progressBar").style.width = percent + "%";
+    document.getElementById("progressBar").textContent = percent + "%";
+}
+
+function calculateScore() {
+    const form = document.forms["stressForm"];
+    let score = 0;
+    for (let i = 0; i < questions.length; i++) {
+        const val = form[`q${i}`].value;
+        score += parseInt(val);
+    }
+
+    let feedback = "";
+    if (score <= 12) feedback = "Geringer Stress – momentan scheinst du gut klarzukommen.";
+    else if (score <= 24) feedback = "Mäßiger Stress – achte auf Pausen und Erholung.";
+    else if (score <= 36) feedback = "Erhöhter Stress – aktiv Stressabbau einplanen.";
+    else feedback = "Sehr hoher Stress – Gefahr für Erschöpfung; professionelle Unterstützung erwägen.";
+
+    document.getElementById("result").innerHTML = `<h2>Ergebnis</h2>
+    <p><b>Punktzahl:</b> ${score} von maximal ${questions.length * 4}</p>
+    <p>${feedback}</p>`;
+}
+
+createQuestions();
+</script>
+
+</body>
+</html>
